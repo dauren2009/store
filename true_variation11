@@ -1,0 +1,208 @@
+using System;
+
+namespace MiniSystemApp
+{
+    public class Program
+    {
+        public static double FinalResult = 0;
+
+        static void Main(string[] args)
+        {
+            bool continueProgram = true;
+
+            while (continueProgram)
+            {
+                Console.Clear();
+                Console.WriteLine("=================================");
+                Console.WriteLine("      MINI SYSTEM APPLICATION    ");
+                Console.WriteLine("=================================");
+                Console.WriteLine("1 – Online Store Order");
+                Console.WriteLine("2 – Cinema Ticket");
+                Console.WriteLine("3 – Gym Membership");
+                Console.Write("Choose 1 of 3 topics: ");
+
+                if (!int.TryParse(Console.ReadLine(), out int choice))
+                {
+                    Console.WriteLine("Invalid input. Press any key...");
+                    Console.ReadKey();
+                    continue;
+                }
+
+                switch (choice)
+                {
+                    case 1:
+                        OnlineStoreOrder();
+                        break;
+                    case 2:
+                        CinemaTicket();
+                        break;
+                    case 3:
+                        GymMembership();
+                        break;
+                    default:
+                        Console.WriteLine("Invalid option.");
+                        break;
+                }
+
+                Console.WriteLine("\n=================================");
+                Console.WriteLine($"PUBLIC FINAL RESULT: {FinalResult:F2}");
+                Console.WriteLine("=================================");
+
+                Console.Write("\nDo you want to continue? (Y/N): ");
+                string answer = Console.ReadLine().ToUpper();
+                continueProgram = answer == "Y";
+            }
+        }
+
+        // ================= ONLINE STORE =================
+        public static void OnlineStoreOrder()
+        {
+            Console.WriteLine("\n--- Online Store Order ---");
+
+            Console.Write("Product Name: ");
+            string productName = Console.ReadLine();
+
+            int quantity = ReadInt("Quantity: ");
+            double price = ReadDouble("Price per Item: ");
+            double discountPercent = ReadDouble("Discount Percentage (max 50%): ");
+
+            if (discountPercent > 50)
+            {
+                discountPercent = 50;
+                Console.WriteLine("Discount limited to 50%.");
+            }
+
+            double distance = ReadDouble("Delivery Distance (km): ");
+
+            Console.Write("First Letter of Payment Method (C/P/K): ");
+            char paymentMethod = Char.ToUpper(Console.ReadKey().KeyChar);
+            Console.WriteLine();
+
+            Console.Write("Is Express Delivery (true/false): ");
+            bool isExpress = bool.TryParse(Console.ReadLine(), out bool express) && express;
+
+            double totalPrice = quantity * price;
+            double discountAmount = totalPrice * discountPercent / 100;
+            double afterDiscount = totalPrice - discountAmount;
+
+            double deliveryCost = distance * 2;
+            if (isExpress) deliveryCost += 15;
+
+            if (paymentMethod == 'C') afterDiscount *= 1.02;
+            if (paymentMethod == 'P') afterDiscount *= 1.03;
+
+            double tax = afterDiscount * 0.05;
+
+            FinalResult = afterDiscount + deliveryCost + tax;
+
+            Console.WriteLine("\n--- Order Summary ---");
+            Console.WriteLine($"Product: {productName}");
+            Console.WriteLine($"Quantity: {quantity}");
+            Console.WriteLine($"Total Price: {totalPrice:F2}");
+            Console.WriteLine($"Discount: -{discountAmount:F2}");
+            Console.WriteLine($"Delivery Cost: {deliveryCost:F2}");
+            Console.WriteLine($"Tax: {tax:F2}");
+            Console.WriteLine($"FINAL PRICE: {FinalResult:F2}");
+        }
+
+        // ================= CINEMA =================
+        public static void CinemaTicket()
+        {
+            Console.WriteLine("\n--- Cinema Ticket ---");
+
+            Console.Write("Movie Name: ");
+            string movieName = Console.ReadLine();
+
+            int tickets = ReadInt("Number of Tickets: ");
+            double price = ReadDouble("Price per Ticket: ");
+            double discount = ReadDouble("Discount Percentage: ");
+            double snackPrice = ReadDouble("Snack Price: ");
+            int snackCount = ReadInt("Number of Snacks: ");
+
+            Console.Write("Is VIP (true/false): ");
+            bool isVip = bool.TryParse(Console.ReadLine(), out bool vip) && vip;
+
+            double ticketTotal = tickets * price;
+            double snackTotal = snackPrice * snackCount;
+            double subtotal = ticketTotal + snackTotal;
+
+            double discountAmount = subtotal * discount / 100;
+            double afterDiscount = subtotal - discountAmount;
+
+            if (isVip) afterDiscount *= 1.20;
+
+            FinalResult = afterDiscount;
+
+            Console.WriteLine("\n--- Cinema Summary ---");
+            Console.WriteLine($"Movie: {movieName}");
+            Console.WriteLine($"Tickets Total: {ticketTotal:F2}");
+            Console.WriteLine($"Snacks Total: {snackTotal:F2}");
+            Console.WriteLine($"FINAL PRICE: {FinalResult:F2}");
+        }
+
+        // ================= GYM =================
+        public static void GymMembership()
+        {
+            Console.WriteLine("\n--- Gym Membership ---");
+
+            Console.Write("Member Name: ");
+            string memberName = Console.ReadLine();
+
+            int months = ReadInt("Months: ");
+            double monthlyPrice = ReadDouble("Price per Month: ");
+            double discount = ReadDouble("Discount Percentage: ");
+            double trainerPrice = ReadDouble("Personal Trainer Price per Month: ");
+
+            Console.Write("Membership Type (B/P): ");
+            char type = Char.ToUpper(Console.ReadKey().KeyChar);
+            Console.WriteLine();
+
+            Console.Write("Is Student (true/false): ");
+            bool isStudent = bool.TryParse(Console.ReadLine(), out bool student) && student;
+
+            double membershipTotal = months * monthlyPrice;
+            double trainerTotal = months * trainerPrice;
+
+            double subtotal = membershipTotal + trainerTotal;
+            double discountAmount = subtotal * discount / 100;
+            double afterDiscount = subtotal - discountAmount;
+
+            if (type == 'P') afterDiscount *= 1.25;
+            if (isStudent) afterDiscount *= 0.90;
+
+            FinalResult = afterDiscount;
+
+            Console.WriteLine("\n--- Gym Summary ---");
+            Console.WriteLine($"Member: {memberName}");
+            Console.WriteLine($"Subtotal: {subtotal:F2}");
+            Console.WriteLine($"FINAL PRICE: {FinalResult:F2}");
+        }
+
+        // ======= SAFE INPUT METHODS =======
+        public static int ReadInt(string message)
+        {
+            int value;s
+            while (true)
+            {
+                Console.Write(message);
+                if (int.TryParse(Console.ReadLine(), out value))
+                    return value;
+
+                Console.WriteLine("Invalid number. Try again.");
+            }
+        }
+
+        public static double ReadDouble(string message)
+        {
+            double value;
+            while (true)
+            {
+                Console.Write(message);
+                if (double.TryParse(Console.ReadLine(), out value))
+                    return value;
+
+                Console.WriteLine("Invalid number. Try again.");
+            }
+        }
+    }   
+}
